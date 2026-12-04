@@ -1,0 +1,51 @@
+{{- if and .Values.rabbitmq.enabled (eq (.Values.rabbitmq.networkPolicy.enabled | toString) "true") }}
+{{- if .Values.allowInNamespaceConnections }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.rabbitmq.name }}-allow-inside-namespace
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/component: rabbitmq
+    app.kubernetes.io/name: {{ .Values.rabbitmq.name }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  {{- if .Values.rabbitmq.networkPolicy.egress }}
+    - Egress
+  {{- end }}
+  ingress:
+    - from:
+        - podSelector: {}
+  {{- if .Values.rabbitmq.networkPolicy.egress }}
+  egress:
+    - to:
+       - podSelector: {}
+  {{- end }}
+---
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.rabbitmq.name }}-network-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/component: rabbitmq
+    app.kubernetes.io/name: {{ .Values.rabbitmq.name }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Values.rabbitmq.name }}
+      app.kubernetes.io/component: rabbitmq
+  policyTypes:
+  - Ingress
+  {{- if .Values.rabbitmq.networkPolicy.egress }}
+  - Egress
+  {{- end }}
+  ingress: {{- toYaml .Values.rabbitmq.networkPolicy.ingress | nindent 4 }}
+  {{- if .Values.rabbitmq.networkPolicy.egress }}
+  egress:
+  {{- toYaml .Values.rabbitmq.networkPolicy.egress | nindent 4 }}
+  {{- end }}
+{{- end }}

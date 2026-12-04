@@ -1,0 +1,73 @@
+# chartsnap: snapshot_version=v3
+---
+# Source: rabbitmq-instance/templates/network-policy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rabbitmq-network-policy
+  namespace: rabbitmq
+  labels:
+    app.kubernetes.io/component: rabbitmq
+    app.kubernetes.io/name: rabbitmq
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: rabbitmq
+      app.kubernetes.io/component: rabbitmq
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+          - rabbitmq-consumer
+          - rabbitmq-producer
+    ports:
+    - port: 5672
+      protocol: TCP
+---
+# Source: rabbitmq-instance/templates/rabbitmq-cluster.yaml
+apiVersion: rabbitmq.com/v1beta1
+kind: RabbitmqCluster
+metadata:
+  name: rabbitmq
+  namespace: rabbitmq
+  labels:
+    helm.sh/chart: '###DYNAMIC_FIELD###'
+    app.kubernetes.io/version: '###DYNAMIC_FIELD###'
+spec:
+  rabbitmq:
+    additionalPlugins:
+    - rabbitmq_prometheus
+    additionalConfig: |
+      vm_memory_high_watermark.absolute = 3Gi
+  image: '###DYNAMIC_FIELD###'
+  persistence:
+    storage: 3Gi
+  replicas: 1
+  resources:
+    limits:
+      cpu: "1"
+      memory: 3Gi
+    requests:
+      cpu: "1"
+      memory: 3Gi
+  service: {}
+  override:
+    statefulSet:
+      spec:
+        template:
+          spec:
+            containers: []
+            securityContext: {}
+            affinity:
+              podAntiAffinity:
+                requiredDuringSchedulingIgnoredDuringExecution:
+                - labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/component: rabbitmq
+                      app.kubernetes.io/name: rabbitmq
+                  topologyKey: kubernetes.io/hostname

@@ -1,0 +1,16 @@
+allowInNamespaceConnections: false
+rabbitmq:
+  networkPolicy:
+    enabled: true
+    ingress:
+      - from:
+          - namespaceSelector:
+              matchExpressions:
+                - key: kubernetes.io/metadata.name
+                  operator: In
+                  values:
+                    - "rabbitmq-consumer"
+                    - "rabbitmq-producer"
+        ports:
+          - protocol: TCP
+            port: 5672
