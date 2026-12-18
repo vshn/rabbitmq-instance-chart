@@ -8,7 +8,7 @@ rabbitmq:
     registry: docker.io
     image: library/rabbitmq
     # can also be set to 0 that the operator uses the most recent version it knows.
-    version: "4.3.8-alpine@sha256:e1fe6a0e703f0e6a94bfdeb8b2dc65e2531d721973f4b5bd52e4acc704ad019a"
+    version: "4.3.9-alpine@sha256:6b69c00811989ff9effcaa0614e7cf7952415b25de2cf4886fc4184398085f01"
   plugins:
     - rabbitmq_prometheus
   additionalConfig: |
